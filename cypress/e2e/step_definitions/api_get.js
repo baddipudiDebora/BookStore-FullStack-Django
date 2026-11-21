@@ -1,10 +1,11 @@
 import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
+import { VaultObjectApi } from '../../support/api/VaultObjectApi';
 
 let lastResponse;
 let booksResponse;
 
 When('I send a GET request to the books API endpoint', () => {
-  cy.request('/api/v1/books/').then((response) => {
+  VaultObjectApi.books.list().then((response) => {
     booksResponse = response;
     lastResponse = response;
   });
@@ -15,20 +16,20 @@ When('I send a GET request for the first returned book', () => {
     const firstBook = booksResponse.body.results[0];
     expect(firstBook, 'books API should return at least one book').to.exist;
 
-    return cy.request(`/api/v1/books/${firstBook.id}/`).then((response) => {
+    return VaultObjectApi.books.get(firstBook.id).then((response) => {
       lastResponse = response;
     });
   });
 });
 
 When('I send a GET request to the categories API endpoint', () => {
-  cy.request('/api/v1/categories/').then((response) => {
+  VaultObjectApi.categories.list().then((response) => {
     lastResponse = response;
   });
 });
 
 When('I send a GET request to the bag API endpoint', () => {
-  cy.request('/api/v1/bag/').then((response) => {
+  VaultObjectApi.bag.get().then((response) => {
     lastResponse = response;
   });
 });

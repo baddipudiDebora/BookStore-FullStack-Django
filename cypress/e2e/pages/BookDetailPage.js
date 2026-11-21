@@ -1,4 +1,5 @@
 import { BasePage } from './BasePage';
+import { PageLocators } from '../../support/locators/PageLocators';
 
 /**
  * Book Detail Page Object
@@ -7,12 +8,12 @@ import { BasePage } from './BasePage';
 export class BookDetailPage extends BasePage {
   // Selectors
   selectors = {
-    bookTitle: '.product-details-left h4',
-    bookPrice: '.product-details-left .lead',
+    bookTitle: PageLocators.bookDetail.title,
+    bookPrice: PageLocators.bookDetail.price,
     bookDescription: '.product-details-left p',
     bookRating: '.product-details-left .fa-star',
-    addToCartButton: '.add-to-cart-btn',
-    quantityInput: 'input[name="quantity"]',
+    addToCartButton: PageLocators.bookDetail.addToCartButton,
+    quantityInput: PageLocators.bookDetail.quantityInput,
     categoryLink: '.category-link',
     backLink: '.back-link',
     productImage: '.product-image-main'

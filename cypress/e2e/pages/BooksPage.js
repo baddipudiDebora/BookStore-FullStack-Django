@@ -1,4 +1,5 @@
 import { BasePage } from './BasePage';
+import { PageLocators } from '../../support/locators/PageLocators';
 
 /**
  * Books Catalog Page Object
@@ -7,10 +8,10 @@ import { BasePage } from './BasePage';
 export class BooksPage extends BasePage {
   // Selectors
   selectors = {
-    booksHeader: 'h2.logo-font',
-    sortSelector: '[data-cy="sort-selector"]',
-    bookCard: '[data-cy="book-card"]',
-    bookContainer: '[data-cy="books-container"]',
+    booksHeader: PageLocators.catalog.header,
+    sortSelector: PageLocators.catalog.sortSelector,
+    bookCard: PageLocators.catalog.bookCard,
+    bookContainer: PageLocators.catalog.container,
     bookLink: 'a[href*="/books/"]',
     categoryBadge: '.category-badge',
     priceText: '.font-weight-bold',

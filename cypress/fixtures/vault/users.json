@@ -1,0 +1,12 @@
+{
+  "customer": {
+    "username": "cypress_customer",
+    "email": "cypress_customer@example.com",
+    "password": "Cypress!Test123"
+  },
+  "superuser": {
+    "username": "cypress_superuser",
+    "email": "cypress_superuser@example.com",
+    "password": "Cypress!Admin123"
+  }
+}

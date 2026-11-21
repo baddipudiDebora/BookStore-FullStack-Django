@@ -1,19 +1,13 @@
 import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
+import { VaultObjectApi } from '../../support/api/VaultObjectApi';
 
 let postResponse;
 
 When('I send an unauthenticated POST request to the books API endpoint', () => {
-  cy.request({
-    method: 'POST',
-    url: '/api/v1/books/',
-    body: {
-      name: 'Unauthenticated API Book',
-      description: 'This request should be rejected.',
-      price: '10.00',
-    },
-    failOnStatusCode: false,
-  }).then((response) => {
-    postResponse = response;
+  cy.fixture('vault/catalog.json').then((catalog) => {
+    VaultObjectApi.books.create(catalog.book).then((response) => {
+      postResponse = response;
+    });
   });
 });
 

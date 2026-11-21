@@ -1,0 +1,11 @@
+{
+  "book": {
+    "name": "Cypress Vault Test Book",
+    "description": "A fixture-backed API test book.",
+    "price": "10.00"
+  },
+  "sort": {
+    "value": "price_asc",
+    "label": "By Price"
+  }
+}

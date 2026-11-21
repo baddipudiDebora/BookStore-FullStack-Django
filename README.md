@@ -152,6 +152,20 @@ npm run cy:run
 
 Current Gherkin coverage includes catalog sorting, checkout navigation, API GET endpoints, and unauthorized API POST behavior. Authorized book creation is covered by the Django API tests.
 
+### Cypress test organization
+
+Cypress tests are split into feature files, step definitions, page objects, and shared support code:
+
+- `cypress/e2e/features/` contains the Gherkin scenarios.
+- `cypress/e2e/step_definitions/` contains action and verification steps, plus API and feature-specific steps. `common_steps.js` imports the shared action and verification modules.
+- `cypress/e2e/pages/` contains page objects that encapsulate page interactions and verification.
+- `cypress/support/locators/` centralizes selectors consumed by page objects.
+- `cypress/support/api/` contains reusable HTTP helpers and `VaultObjectApi`, which groups calls by API resource.
+- `cypress/support/utils/` contains shared page-field and API-object names.
+- `cypress/fixtures/vault/` contains JSON test data, loaded in steps with `cy.fixture()`.
+
+API steps should call the corresponding `VaultObjectApi` method rather than issue requests directly. Keep UI selectors in `PageLocators` when they are shared with a page object, and keep reusable interactions in page objects. Each test can load the fixture data it needs without using the UI to seed API setup data.
+
 GitHub Actions loads `books_fixture.json` before running the test suite. The workflow also integrates with Jira AFT when these secrets are configured:
 
 ```text
@@ -198,12 +212,19 @@ cy.get('[data-cy="book-card"]').first().click();
 │   │   │   ├── api_get.feature
 │   │   │   ├── api_post.feature
 │   │   │   └── catalog_sorting.feature
-│   │   └── step_definitions/       # Cypress implementation logic
+│   │   ├── pages/                  # Page Object Model classes
+│   │   └── step_definitions/       # Actions, verifications, and feature steps
+│   │       ├── actionSteps.js
+│   │       ├── common_steps.js     # Shared imports for action and verification steps
 │   │       ├── api_get.js
 │   │       ├── api_post.js
-│   │       └── catalog_sorting.js
-│   ├── fixtures/                   # Test data assets
-│   └── support/                    # Global configurations & custom commands
+│   │       ├── catalog_sorting.js
+│   │       └── verificationSteps.js
+│   ├── fixtures/vault/             # Cypress API and user test data
+│   └── support/
+│       ├── api/                    # Shared HTTP helpers and resource API methods
+│       ├── locators/               # Reusable page selectors
+│       └── utils/                  # Shared names and field constants
 ├── api/                            # Versioned JSON API views, URLs, and tests
 ├── cypress.config.js               # Cypress configuration & preprocessor bindings
 ├── scripts/aft-jira.js             # Jira automation failure tracking
