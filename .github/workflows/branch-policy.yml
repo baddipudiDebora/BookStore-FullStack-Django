@@ -1,0 +1,33 @@
+name: Branch Policy
+
+# Enforces the repo's branching rules at the PR level:
+#   - master only accepts PRs from develop, release/*, or hotfix/* branches.
+#   - Direct feature/bugfix work must go through develop first.
+#
+# Pair this with a GitHub branch protection rule on `master` that marks the
+# "enforce-master-source" job as a required status check, so PRs from the
+# wrong branch cannot be merged even if someone ignores this result.
+
+on:
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  enforce-master-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify pull request source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "PR head branch: $HEAD_REF"
+          case "$HEAD_REF" in
+            develop|release/*|hotfix/*)
+              echo "Allowed source branch for master: $HEAD_REF"
+              ;;
+            *)
+              echo "Pull requests into master must come from 'develop', 'release/*', or 'hotfix/*' branches (got '$HEAD_REF')."
+              echo "Branch your work from 'develop' and open the PR against 'develop' instead."
+              exit 1
+              ;;
+          esac

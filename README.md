@@ -7,6 +7,8 @@
 
 A full-stack e-commerce marketplace platform connecting online buyers and sellers. Sellers can manage book inventories while users can browse, search, filter, and purchase books online.
 
+> **Contributing:** `master` is protected — branch from and PR into `develop` (see [CONTRIBUTING.md](CONTRIBUTING.md) for the full branching strategy and branch-protection setup).
+
 ---
 
 ## 🛠️ Tech Stack & Dependencies
@@ -241,10 +243,12 @@ cy.get('[data-cy="book-card"]').first().click();
 │       └── utils/                  # Shared names and field constants
 ├── api/                            # Versioned JSON API views, URLs, and tests
 ├── .github/workflows/daily-tests.yml  # Live GitHub Actions pipeline
+├── .github/workflows/branch-policy.yml  # Enforces PRs into master come from develop/release/hotfix
 ├── .gitlab-ci.yml                  # Reference GitLab CI pipeline (same stages)
 ├── Jenkinsfile                     # Reference Jenkins pipeline (same stages)
 ├── cypress.config.js               # Cypress configuration & preprocessor bindings
 ├── scripts/aft-jira.js             # Jira automation failure tracking
+├── CONTRIBUTING.md                 # Branching strategy & branch-protection setup
 ├── package.json
 └── README.md
 ---
