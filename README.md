@@ -179,6 +179,20 @@ The AFT processor records the exact Cypress test case, commit ID, passing screen
 
 The latest Mochawesome HTML report, screenshots, and videos are uploaded as the `cypress-test-artifacts` artifact for each workflow run. [View the Cypress workflow and its test-report artifacts.](https://github.com/baddipudiDebora/BookStore-FullStack-Django/actions/workflows/daily-tests.yml)
 
+### CI/CD pipelines
+
+[.github/workflows/daily-tests.yml](.github/workflows/daily-tests.yml) is the pipeline that actually runs for this repo, on every push/PR to `master`. It has two jobs:
+
+1. **`django-tests`** — installs Python dependencies and runs `python manage.py test` (the Django API test suite in `api/tests.py`). This gates the pipeline before any UI automation runs.
+2. **`e2e-tests`** — depends on `django-tests`, starts the Django server against the seeded fixture data, then runs the Cypress BDD suite, generates the Mochawesome report, uploads artifacts, and (optionally) files Jira AFT defects.
+
+Two additional pipeline definitions mirror those same stages (Django tests → Cypress e2e → Mochawesome report) for other CI platforms. They are reference/portfolio artifacts only — this repo is hosted on GitHub, so GitHub Actions remains the one pipeline that actually executes:
+
+| File | Platform |
+| :--- | :--- |
+| [.gitlab-ci.yml](.gitlab-ci.yml) | GitLab CI |
+| [Jenkinsfile](Jenkinsfile) | Jenkins (declarative pipeline) |
+
 ### Resilient UI Locators
 
 Cypress uses stable `data-cy` attributes for key UI controls instead of coupling tests to Bootstrap classes or visual styling. For example:
@@ -226,6 +240,9 @@ cy.get('[data-cy="book-card"]').first().click();
 │       ├── locators/               # Reusable page selectors
 │       └── utils/                  # Shared names and field constants
 ├── api/                            # Versioned JSON API views, URLs, and tests
+├── .github/workflows/daily-tests.yml  # Live GitHub Actions pipeline
+├── .gitlab-ci.yml                  # Reference GitLab CI pipeline (same stages)
+├── Jenkinsfile                     # Reference Jenkins pipeline (same stages)
 ├── cypress.config.js               # Cypress configuration & preprocessor bindings
 ├── scripts/aft-jira.js             # Jira automation failure tracking
 ├── package.json

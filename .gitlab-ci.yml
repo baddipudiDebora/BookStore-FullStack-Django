@@ -1,0 +1,67 @@
+# GitLab CI reference pipeline for this repo.
+#
+# This repo is hosted on GitHub and GitHub Actions
+# (.github/workflows/daily-tests.yml) is the pipeline that actually runs.
+# This file mirrors the same stages (Django API tests -> Cypress BDD e2e ->
+# Mochawesome reporting) so the pipeline design can be demonstrated/ported to
+# a GitLab-hosted project without rewriting it from scratch.
+
+stages:
+  - test
+  - e2e
+  - report
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cache/pip
+    - node_modules/
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+django-tests:
+  stage: test
+  image: python:3.10
+  script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+    - python manage.py test
+
+cypress-e2e:
+  stage: e2e
+  image: cypress/browsers:node20.0.0-chrome114
+  needs: ["django-tests"]
+  before_script:
+    # The Cypress image ships Node + Chrome; install Python to run the Django server.
+    - apt-get update -y
+    - apt-get install -y python3 python3-pip
+    - python3 -m pip install --upgrade pip
+    - pip3 install -r requirements.txt
+    - npm ci
+  script:
+    - python3 manage.py migrate
+    - python3 manage.py loaddata books_fixture.json
+    - python3 manage.py runserver 8000 &
+    - npx wait-on http://127.0.0.1:8000
+    - npm run cy:run
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - cypress/results/
+      - cypress/screenshots/
+      - cypress/videos/
+
+generate-report:
+  stage: report
+  image: node:20
+  needs: ["cypress-e2e"]
+  script:
+    - npm ci
+    - npm run report
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - cypress/reports/
