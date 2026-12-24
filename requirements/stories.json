@@ -1,0 +1,24 @@
+[
+  {
+    "key": "SCRUM-10",
+    "title": "Browse, Search and Sort Books",
+    "acceptanceCriteria": [
+      "Catalogue lists books",
+      "Price low to high sorts ascending"
+    ]
+  },
+  {
+    "key": "SCRUM-11",
+    "title": "View Book Details",
+    "acceptanceCriteria": [
+      "Selecting a book opens its detail page"
+    ]
+  },
+  {
+    "key": "SCRUM-12",
+    "title": "Manage Shopping Cart",
+    "acceptanceCriteria": [
+      "Adding a book updates shopping bag"
+    ]
+  }
+]

@@ -5,3 +5,7 @@ db.sqlite3
 *.pyc
 cypress/results/
 cypress/reports/
+artifacts/
+generated/
+playwright-report/
+test-results/
