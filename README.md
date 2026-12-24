@@ -1,11 +1,14 @@
 # 📚 Full-Stack Django Online Bookstore
 
 [![Cypress BDD Tests](https://github.com/baddipudiDebora/BookStore-FullStack-Django/actions/workflows/daily-tests.yml/badge.svg)](https://github.com/baddipudiDebora/BookStore-FullStack-Django/actions/workflows/daily-tests.yml)
+[![Playwright QA](https://github.com/baddipudiDebora/BookStore-FullStack-Django/actions/workflows/bookstore-playwright.yml/badge.svg)](https://github.com/baddipudiDebora/BookStore-FullStack-Django/actions/workflows/bookstore-playwright.yml)
 [![Heroku Deployment](https://img.shields.io/badge/Hosted%20On-Heroku-430098?style=flat&logo=heroku)](https://djangopractisedemo.herokuapp.com/)
 [![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-3.1.1-092E20?style=flat&logo=django&logoColor=white)](https://www.djangoproject.com/)
 
 A full-stack e-commerce marketplace platform connecting online buyers and sellers. Sellers can manage book inventories while users can browse, search, filter, and purchase books online.
+
+> **Contributing:** `master` is protected — branch from and PR into `develop` (see [CONTRIBUTING.md](CONTRIBUTING.md) for the full branching strategy and branch-protection setup).
 
 ---
 
@@ -181,12 +184,14 @@ The latest Mochawesome HTML report, screenshots, and videos are uploaded as the 
 
 ### CI/CD pipelines
 
-[.github/workflows/daily-tests.yml](.github/workflows/daily-tests.yml) is the pipeline that actually runs for this repo, on every push/PR to `master`. It has two jobs:
+Two GitHub Actions workflows actually run for this repo, on every push/PR to `master`:
 
-1. **`django-tests`** — installs Python dependencies and runs `python manage.py test` (the Django API test suite in `api/tests.py`). This gates the pipeline before any UI automation runs.
-2. **`e2e-tests`** — depends on `django-tests`, starts the Django server against the seeded fixture data, then runs the Cypress BDD suite, generates the Mochawesome report, uploads artifacts, and (optionally) files Jira AFT defects.
+1. [.github/workflows/daily-tests.yml](.github/workflows/daily-tests.yml) — Cypress pipeline, with two jobs:
+   - **`django-tests`** — installs Python dependencies and runs `python manage.py test` (the Django API test suite in `api/tests.py`). This gates the pipeline before any UI automation runs.
+   - **`e2e-tests`** — depends on `django-tests`, starts the Django server against the seeded fixture data, then runs the Cypress BDD suite, generates the Mochawesome report, uploads artifacts, and (optionally) files Jira AFT defects.
+2. [.github/workflows/bookstore-playwright.yml](.github/workflows/bookstore-playwright.yml) — Playwright/MCP pipeline (`qa` job), running independently of the Cypress pipeline: migrates/seeds the DB, runs `python manage.py test`, starts Django, runs `npm run test:e2e`, runs the triage script, and uploads `artifacts/`, `playwright-report/`, `test-results/`, and `django.log` as the `qa-evidence` artifact. The job fails if any Playwright test fails.
 
-Two additional pipeline definitions mirror those same stages (Django tests → Cypress e2e → Mochawesome report) for other CI platforms. They are reference/portfolio artifacts only — this repo is hosted on GitHub, so GitHub Actions remains the one pipeline that actually executes:
+Two additional pipeline definitions mirror the Cypress stages (Django tests → Cypress e2e → Mochawesome report) for other CI platforms. They are reference/portfolio artifacts only — this repo is hosted on GitHub, so the two GitHub Actions workflows above remain the pipelines that actually execute:
 
 | File | Platform |
 | :--- | :--- |
@@ -201,6 +206,37 @@ Cypress uses stable `data-cy` attributes for key UI controls instead of coupling
 cy.get('[data-cy="sort-selector"]').select('price_asc');
 cy.get('[data-cy="book-card"]').first().click();
 ```
+
+### Playwright + MCP SDET automation
+
+A second, independent QA automation framework lives alongside Cypress: a deterministic Playwright suite plus a read-only MCP (Model Context Protocol) server for exposing local QA artifacts to an AI client. It does **not** replace Cypress, use any LLM, or touch Jira/Xray credentials.
+
+```bash
+npm ci
+npx playwright install chromium   # one-time browser install
+
+npm run generate   # drafts test cases from requirements/stories.json
+                    # -> generated/test-cases.json and .csv (human review required)
+
+python manage.py runserver        # in one terminal
+
+npm run test:e2e   # in another terminal; runs tests/bookstore.spec.js against BASE_URL (default http://127.0.0.1:8000)
+npx playwright show-report        # inspect the HTML report
+
+npm run triage      # categorizes artifacts/results.json into artifacts/triage.json
+                     # (passed / failed / flaky, failure category, recommendation)
+
+npm run mcp         # starts mcp/server.mjs over stdio; needs an MCP-capable client
+                     # (e.g. Claude Desktop, VS Code) to actually invoke its tools
+```
+
+| MCP tool | Purpose |
+| :--- | :--- |
+| `list_stories` | Read the locally stored Jira requirements snapshot (`requirements/stories.json`) |
+| `draft_test_cases` | Draft test cases from a story's acceptance criteria |
+| `triage_results` | Read the latest local Playwright triage report (`artifacts/triage.json`) |
+
+`generated/`, `artifacts/`, `playwright-report/`, and `test-results/` are regenerable run output and are git-ignored, the same way `cypress/results/` and `cypress/reports/` are.
 
  ## 🧪 Shift-Left Automation Strategy Matrix
 
@@ -240,11 +276,20 @@ cy.get('[data-cy="book-card"]').first().click();
 │       ├── locators/               # Reusable page selectors
 │       └── utils/                  # Shared names and field constants
 ├── api/                            # Versioned JSON API views, URLs, and tests
-├── .github/workflows/daily-tests.yml  # Live GitHub Actions pipeline
+├── mcp/server.mjs                  # Read-only MCP server (list_stories, draft_test_cases, triage_results)
+├── requirements/stories.json       # Local Jira story/acceptance-criteria snapshot
+├── tests/bookstore.spec.js         # Playwright smoke tests (catalogue, book details)
+├── playwright.config.js            # Playwright config (chromium, HTML/JSON reporters, traces)
+├── .github/workflows/daily-tests.yml  # Live GitHub Actions pipeline (Django + Cypress)
+├── .github/workflows/bookstore-playwright.yml  # Live GitHub Actions pipeline (Django + Playwright + MCP triage)
+├── .github/workflows/branch-policy.yml  # Enforces PRs into master come from develop/release/hotfix
 ├── .gitlab-ci.yml                  # Reference GitLab CI pipeline (same stages)
 ├── Jenkinsfile                     # Reference Jenkins pipeline (same stages)
 ├── cypress.config.js               # Cypress configuration & preprocessor bindings
 ├── scripts/aft-jira.js             # Jira automation failure tracking
+├── scripts/generate.mjs            # Drafts test cases from requirements/stories.json
+├── scripts/triage.mjs              # Categorizes Playwright results into artifacts/triage.json
+├── CONTRIBUTING.md                 # Branching strategy & branch-protection setup
 ├── package.json
 └── README.md
 ---
