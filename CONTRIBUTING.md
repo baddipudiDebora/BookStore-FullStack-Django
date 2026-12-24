@@ -30,27 +30,22 @@ Never branch directly from `master` for routine work, and never push directly to
 
 [.github/workflows/branch-policy.yml](.github/workflows/branch-policy.yml) automatically fails any pull request into `master` whose source branch isn't `develop`, `release/*`, or `hotfix/*`.
 
-That workflow only blocks a PR from merging once it's wired up as a **required status check**. GitHub branch-protection settings are a repo-admin action that has to be configured in the GitHub UI (or via an authenticated admin API call) — the tools available to this assistant don't have repo-admin access, so set this up manually once, per branch:
+That workflow only blocks a PR from merging once it's wired up as a **required status check**. This is now configured via a GitHub ruleset (repo-admin action, done manually in the GitHub UI):
 
-### `master`
+### `master` — ruleset `protect-master` (Settings → Rules → Rulesets)
 
-Repo → **Settings → Branches → Add branch protection rule** → branch name pattern `master`:
-
+- Enforcement status: **Active**
+- Target branches: default branch (`master`)
+- [x] Restrict deletions
+- [x] Block force pushes
 - [x] Require a pull request before merging
-  - [x] Require approvals (at least 1)
-  - [x] Dismiss stale pull request approvals when new commits are pushed
-- [x] Require status checks to pass before merging
-  - [x] Require branches to be up to date before merging
-  - Required checks: `django-tests`, `e2e-tests`, `enforce-master-source`
-- [x] Require conversation resolution before merging
-- [x] Do not allow bypassing the above settings (include administrators)
-- [x] Restrict who can push to matching branches (leave empty / restrict to release managers)
-- [ ] Allow force pushes — leave unchecked
-- [ ] Allow deletions — leave unchecked
+- [x] Require status checks to pass — required checks: `enforce-master-source`, `django-tests`, `e2e-tests`, `qa`
+
+If you add more CI jobs in the future, remember to add their check names to this ruleset too, or they won't actually gate merges into `master` even if they run.
 
 ### `develop`
 
-Same branch protection rule, applied to pattern `develop`, typically with a lighter touch (e.g., require PRs and passing status checks, but approvals optional for small teams).
+No ruleset configured yet. Consider adding a lighter-touch one (require PRs and passing status checks, approvals optional) if the team grows.
 
 ### Optional: make `develop` the default branch
 
