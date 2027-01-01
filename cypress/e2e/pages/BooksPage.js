@@ -14,7 +14,7 @@ export class BooksPage extends BasePage {
     bookContainer: PageLocators.catalog.container,
     bookLink: 'a[href*="/books/"]',
     categoryBadge: '.category-badge',
-    priceText: '.font-weight-bold',
+    priceText: '[data-cy="book-price"]',
     ratingText: '.fa-star',
     bookImage: '.card-img-top',
     backToTopButton: '.btt-button'
@@ -86,6 +86,24 @@ export class BooksPage extends BasePage {
       expect(prices.length).to.be.greaterThan(1);
       for (let i = 0; i < prices.length - 1; i++) {
         expect(prices[i]).to.be.at.most(prices[i + 1]);
+      }
+    });
+  }
+
+  verifyPricesSortedDescending() {
+    cy.get(`${this.selectors.bookContainer} ${this.selectors.bookCard}`).then(($cards) => {
+      const prices = [];
+      $cards.each((index, card) => {
+        const text = Cypress.$(card).find(this.selectors.priceText).text();
+        const match = text.match(/\$([0-9]+\.[0-9]{2})/);
+        if (match) {
+          prices.push(parseFloat(match[1]));
+        }
+      });
+
+      expect(prices.length).to.be.greaterThan(1);
+      for (let i = 0; i < prices.length - 1; i++) {
+        expect(prices[i]).to.be.at.least(prices[i + 1]);
       }
     });
   }

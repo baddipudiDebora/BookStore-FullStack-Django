@@ -27,7 +27,7 @@
                     <div class="table-responsive rounded">
                         <table class="table table-sm table-borderless">
                             <thead class="text-black">
-                                <tr>
+                                <tr data-cy="bag-item">
                                     <th scope="col">Book Info</th>
                                     <th scope="col"></th>
                                     <th scope="col">Price</th>
@@ -68,6 +68,7 @@
                                                     </div>
                                                     <input class="form-control form-control-sm qty_input" type="number"
                                                         name="quantity" value="{{ item.quantity }}" min="1" max="99"
+                                                        data-cy="bag-quantity"
                                                         data-item_id="{{ item.item_id }}"
                                                         id="id_qty_{{ item.item_id }}">
                                                     <div class="input-group-append">
@@ -84,19 +85,19 @@
                                                 </div>
                                             </div>
                                         </form>
-                                        <a class="update-link text-info"><small>Update</small></a>
-                                        <a class="remove-item text-danger float-right" id="remove_{{ item.item_id }}" data-book_size="{{ item.size }}"><small>Remove</small></a>
+                                        <a class="update-link text-info" data-cy="update-bag-item"><small>Update</small></a>
+                                        <a class="remove-item text-danger float-right" data-cy="remove-bag-item" id="remove_{{ item.item_id }}" data-book_size="{{ item.size }}"><small>Remove</small></a>
                                     </td>
                                     <td class="py-3">
-                                        <p class="my-0">${{ item.book.price | calc_subtotal:item.quantity }}</p>
+                                        <p class="my-0" data-cy="bag-subtotal">${{ item.book.price | calc_subtotal:item.quantity }}</p>
                                     </td>
                                 </tr>
                             {% endfor %}
                             <tr>
                                 <td colspan="5" class="pt-5 text-right">
-                                    <h6><strong>Bag Total: ${{ total|floatformat:2 }}</strong></h6>
-                                    <h6>Delivery: ${{ delivery|floatformat:2 }}</h6>
-                                    <h4 class="mt-4"><strong>Grand Total: ${{ grand_total|floatformat:2 }}</strong></h4>
+                                    <h6 data-cy="bag-total"><strong>Bag Total: ${{ total|floatformat:2 }}</strong></h6>
+                                    <h6 data-cy="delivery-total">Delivery: ${{ delivery|floatformat:2 }}</h6>
+                                    <h4 class="mt-4" data-cy="grand-total"><strong>Grand Total: ${{ grand_total|floatformat:2 }}</strong></h4>
                                     {% if free_delivery_delta > 0 %}
                                         <p class="mb-1 text-danger">
                                             You could get free delivery by spending just <strong>${{ free_delivery_delta }}</strong> more!
@@ -123,7 +124,7 @@
                         </table>
                     </div>
                 {% else %}
-                    <p class="lead mb-5">Your bag is empty.</p>
+                    <p class="lead mb-5" data-cy="empty-bag">Your bag is empty.</p>
                     <a href="{% url 'books' %}" class="btn btn-outline-black rounded-0 btn-lg">
                         <span class="icon">
                             <i class="fas fa-chevron-left"></i>

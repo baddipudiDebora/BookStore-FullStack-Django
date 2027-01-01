@@ -257,6 +257,10 @@ npm run mcp         # starts mcp/server.mjs over stdio; needs an MCP-capable cli
                      # (e.g. Claude Desktop, VS Code) to actually invoke its tools
 ```
 
+## Known UI Issues
+
+Intentional demonstration defects and QA triage evidence are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
 | MCP tool | Purpose |
 | :--- | :--- |
 | `list_stories` | Read the locally stored Jira requirements snapshot (`requirements/stories.json`) |
