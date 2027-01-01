@@ -38,6 +38,33 @@ A full-stack e-commerce marketplace platform connecting online buyers and seller
 - **pytz** (Timezone management)
 - **Stripe SDK** (Payment processing integration)
 
+## 🤖 AI-Assisted End-to-End Check (Playwright MCP)
+
+Think of **Playwright MCP** like an AI-controlled browser robot that clicks through your bookstore the way a real shopper would—opening the site, picking a book, putting it in the bag, and checking the math—while your Django app is running locally.
+
+### 1. Start the Local Server
+```bash
+cd BookStore-FullStack-Django
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8080
+```
+Leave this terminal running, then open `http://127.0.0.1:8080` in your browser or point your Playwright MCP check at it.
+
+### 2. Sample Prompts to Run the Test
+* **Full check (start server + add to cart):**
+  > *"for this book store project , start the project and once server is up then run a playwright mcp test to add a book to cart"*
+* **Quick browser flow (when the server is already running):**
+  > *"open browser, sort book by price, then add to cart, confirm added to cart and close browser"*
+
+### 3. Latest Verified Result
+* **Result:** Passed (finished 31 actions in 1m 51s)
+* **Where it ran:** Local Django server at `http://127.0.0.1:8080`
+* **Shopper flow checked:**
+  * Opened the first book (**One Indian Girl**)
+  * Clicked to add it to the bag
+  * Confirmed **1 item** was in the bag
+  * Checked the bag subtotal (**$25.99**) and final total with fees/tax (**$28.59**)[cite: 76]
+
 ## 📋 Epics & User Stories
 
 ### Epic 1: User Identity & Account Management
