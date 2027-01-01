@@ -1,10 +1,36 @@
 {
-"mcpServers": {
-"playwright": {
-"type": "stdio",
-"command": "npx",
-"args": ["-y", "@playwright/mcp@latest"],
-"tools": ["*"]
-}
-}
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "tools": ["*"]
+    },
+    "qa-triage-fix": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp/qa-triage-fix-server.mjs",
+        "E:\\Testing AI agents\\Fix Automation Script updates agent\\qa-triage-and-fix-agents"
+      ],
+      "tools": ["*"]
+    },
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "tools": ["*"]
+    },
+    "tc-generator": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp/tc-generator-server.mjs",
+        "E:\\Testing AI agents\\tc-generator-app-main"
+      ],
+      "env": {
+        "GEMINI_API_KEY": "${GEMINI_API_KEY}"
+      },
+      "tools": ["*"]
+    }
+  }
 }

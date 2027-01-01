@@ -255,7 +255,15 @@ npm run triage      # categorizes artifacts/results.json into artifacts/triage.j
 
 npm run mcp         # starts mcp/server.mjs over stdio; needs an MCP-capable client
                      # (e.g. Claude Desktop, VS Code) to actually invoke its tools
+npm run mcp:qa-triage-fix # starts the approval-gated QA skill wrapper
+npm run mcp:tc-generator  # starts the test-case generator MCP wrapper
 ```
+
+The test-case generator wrapper uses the external generator's `.venv` Python.
+Install that application's `requirements.txt` in the environment before starting
+the MCP server. Its gitignored `.env` can hold `GEMINI_API_KEY`, `JIRA_DOMAIN`
+(hostname only), `JIRA_EMAIL`, and `JIRA_API_TOKEN`; never commit credentials.
+Restart the `tc-generator` MCP server after changing its setup.
 
 ## Known UI Issues
 
@@ -266,6 +274,11 @@ Intentional demonstration defects and QA triage evidence are documented in [KNOW
 | `list_stories` | Read the locally stored Jira requirements snapshot (`requirements/stories.json`) |
 | `draft_test_cases` | Draft test cases from a story's acceptance criteria |
 | `triage_results` | Read the latest local Playwright triage report (`artifacts/triage.json`) |
+| `list_qa_skills` | List the local QA triage and automation-fix skills |
+| `read_qa_skill` | Read a local QA Markdown skill and its guardrails |
+| `prepare_failure_triage` | Prepare a read-only failure-triage prompt |
+| `prepare_script_fix` | Prepare an approval-gated automation script-fix request |
+| Atlassian MCP ticket tools | Fetch Jira tickets, run JQL searches, read comments, and access attachments through OAuth |
 
 `generated/`, `artifacts/`, `playwright-report/`, and `test-results/` are regenerable run output and are git-ignored, the same way `cypress/results/` and `cypress/reports/` are.
 

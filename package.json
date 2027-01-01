@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "generate": "node scripts/generate.mjs",
     "triage": "node scripts/triage.mjs",
-    "mcp": "node mcp/server.mjs"
+    "mcp": "node mcp/server.mjs",
+    "mcp:qa-triage-fix": "node mcp/qa-triage-fix-server.mjs \"E:\\Testing AI agents\\Fix Automation Script updates agent\\qa-triage-and-fix-agents\"",
+    "mcp:tc-generator": "node mcp/tc-generator-server.mjs \"E:\\Testing AI agents\\tc-generator-app-main\""
   },
   "repository": {
     "type": "git",
